@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Home page additions: About Us intro and featured photo gallery.
+   Builds on style.css and uses its tokens; style.css itself is unchanged.
+   ========================================================================== */
+
+/* About Us intro --------------------------------------------------------- */
+.about-intro .arch{width:100%;max-width:500px;justify-self:center}
+
+/* Featured gallery: one large photo plus four, captions on hover ---------- */
+.gallery-feature{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gallery-feature>button{position:relative;display:block;text-align:left}
+.gallery-feature>button:first-child{grid-column:span 2;grid-row:span 2}
+.gallery-feature>button:first-child .ph{aspect-ratio:auto;height:100%}
+.gallery-cap{position:absolute;inset:auto 0 0;padding:32px 16px 12px;color:var(--on-dark);font-size:14px;font-weight:500;line-height:1.3;background:linear-gradient(180deg,transparent,rgba(63,16,14,.82));opacity:0;transition:opacity .24s var(--ease);pointer-events:none}
+.gallery-feature>button:first-child .gallery-cap{font-size:16px;padding:48px 20px 16px}
+.gallery-feature>button:hover .gallery-cap,
+.gallery-feature>button:focus-visible .gallery-cap,
+.gallery-feature>button:first-child .gallery-cap{opacity:1}
+
+/* Anchor target for "View full gallery", clear of the sticky header */
+#photo-gallery{scroll-margin-top:96px}
+
+/* Tablet & mobile: two columns, the first photo becomes a wide banner */
+@media (max-width:860px){
+  .gallery-feature{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gallery-feature>button:first-child{grid-row:auto}
+  .gallery-feature>button:first-child .ph{aspect-ratio:16/10;height:auto}
+}
+/* Touch screens have no hover, so captions stay visible */
+@media (hover:none){.gallery-cap{opacity:1}}
+
+/* Committee carousel ------------------------------------------------------ */
+.cc-stage{position:relative}
+.cc-viewport{overflow:hidden;padding:8px 0 16px;touch-action:pan-y}
+.cc-track{display:flex;margin:0 -10px;transition:transform .6s var(--ease);will-change:transform}
+.cc-slide{flex:0 0 100%;min-width:0;padding:0 10px;display:flex}
+.cc-slide .card{width:100%}
+.cc-arrow{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-30px;border-radius:50%;border:1px solid var(--line-strong);background:var(--bg-card);color:var(--fg-1);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh-md);transition:background .2s,color .2s,transform .2s var(--ease)}
+.cc-arrow:hover{background:var(--saffron-500);border-color:var(--saffron-500);color:#fff;transform:scale(1.06)}
+.cc-arrow svg{width:22px;height:22px}
+.cc-prev{left:-22px}
+.cc-next{right:-22px}
+.cc-controls{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:4px;flex-wrap:wrap}
+.cc-dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cc-dot{width:10px;height:10px;padding:0;border-radius:var(--r-pill);border:0;background:var(--sand-300);cursor:pointer;transition:width .3s var(--ease),background .3s}
+.cc-dot:hover{background:var(--saffron-300)}
+.cc-dot.active{width:28px;background:var(--saffron-500)}
+.cc-toggle{font:inherit;font-size:14px;padding:4px 14px;border-radius:var(--r-pill);border:1px solid var(--line-strong);background:var(--bg-card);color:var(--fg-2);cursor:pointer}
+.cc-toggle:hover{border-color:var(--saffron-500);color:var(--saffron-700)}
+@media (max-width:1280px){.cc-prev{left:-8px}.cc-next{right:-8px}}
+@media (max-width:560px){.cc-arrow{width:38px;height:38px;margin-top:-26px}.cc-prev{left:-4px}.cc-next{right:-4px}}
+@media (prefers-reduced-motion:reduce){.cc-track{transition:none}}

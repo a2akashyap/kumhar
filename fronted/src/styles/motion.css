@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Motion layer: subtle, GPU-friendly animations (transform and opacity only).
+   Loaded last, so it refines style.css. Reduced-motion rules are at the bottom.
+   ========================================================================== */
+
+@keyframes nm-up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes nm-zoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes nm-left{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes nm-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes nm-page{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nm-toast{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes nm-orn{from{clip-path:inset(-20px 50% -20px 50%)}to{clip-path:inset(-20px -20px -20px -20px)}}
+@keyframes nm-kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes nm-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+
+/* Reveal variants (the .in class is added by Layout when an element scrolls into view) */
+.js .reveal-zoom.in{animation-name:nm-zoom}
+.js .reveal-left.in{animation-name:nm-left}
+
+/* Page transition: <main> is re-keyed on every route change */
+main{animation:nm-page .5s var(--ease)}
+
+/* Headings: the ornament draws itself outwards */
+.js .sec-head.in .orn{animation:nm-orn .9s var(--ease) .25s backwards}
+.page-head .container > *{animation:nm-up .7s var(--ease) backwards}
+.page-head .container > :nth-child(2){animation-delay:.08s}
+.page-head .container > :nth-child(3){animation-delay:.16s}
+.page-head .container > :nth-child(4){animation-delay:.24s}
+
+/* Navigation ------------------------------------------------------------- */
+.nav ul a{transition:background-color .2s,color .2s}
+.nav ul a::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:2px;background:var(--saffron-500);transform:scaleX(0);transition:transform .3s var(--ease)}
+.nav ul a:hover::after,.nav ul a.active::after{transform:scaleX(1)}
+.brand{transition:transform .3s var(--ease)}
+.brand:hover{transform:translateX(2px)}
+.nav-toggle{transition:background-color .2s,border-color .2s,transform .2s var(--ease)}
+.nav-toggle:active{transform:scale(.92)}
+.nav.open ul li{animation:nm-up .45s var(--ease) backwards}
+.nav.open ul li:nth-child(2){animation-delay:.04s}.nav.open ul li:nth-child(3){animation-delay:.08s}
+.nav.open ul li:nth-child(4){animation-delay:.12s}.nav.open ul li:nth-child(5){animation-delay:.16s}
+.nav.open ul li:nth-child(6){animation-delay:.2s}.nav.open ul li:nth-child(7){animation-delay:.24s}
+
+/* Buttons ---------------------------------------------------------------- */
+.btn{transition:background-color .25s,color .25s,border-color .25s,box-shadow .25s,transform .25s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn svg{transition:transform .25s var(--ease)}
+.icon-btn{transition:background-color .2s,border-color .2s,color .2s,transform .25s var(--ease)}
+.icon-btn:active{transform:scale(.92)}
+
+/* Cards, images, links ----------------------------------------------------- */
+.card .ph{overflow:hidden}
+.card .ph img,.gallery .ph img{transition:transform .7s var(--ease)}
+.card .avatar{transition:transform .35s var(--ease)}
+.link-more svg{transition:transform .25s var(--ease)}
+.gallery .ph img{display:block}
+.site-footer li a{display:inline-block;transition:color .2s,transform .25s var(--ease)}
+.site-footer .icon-btn{transition:background-color .2s,border-color .2s,color .2s,transform .25s var(--ease)}
+.chip{transition:background-color .2s,border-color .2s,color .2s,transform .2s var(--ease)}
+.chip:active{transform:scale(.95)}
+
+/* Hover effects only for devices that really hover, so touch screens never get "stuck" states */
+@media (hover:hover){
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary:hover,.btn-secondary:hover,.btn-gold:hover{box-shadow:var(--sh-md)}
+  .btn:hover .lucide-arrow-right{transform:translateX(4px)}
+  .icon-btn:hover{transform:translateY(-2px)}
+  .card:hover .ph img{transform:scale(1.06)}
+  .gallery button:hover .ph img{transform:scale(1.08)}
+  .card:hover .avatar{transform:scale(1.07)}
+  .card:hover .link-more svg,.link-more:hover svg{transform:translateX(5px)}
+  .js .reveal.in.card-hover:hover{transform:translateY(-6px)}
+  .site-footer li a:hover{transform:translateX(4px)}
+  .site-footer .icon-btn:hover{transform:translateY(-3px)}
+  .chip:hover{transform:translateY(-1px)}
+}
+
+/* Hero slider: slow zoom on the photo, text arrives in sequence ------------ */
+.hero-slide.active .hero-bg img{animation:nm-kenburns 9s ease-out forwards;will-change:transform}
+.hero-slide.active>div:not(.hero-bg) > *{animation:nm-up .8s var(--ease) backwards}
+.hero-slide.active>div:not(.hero-bg) > :nth-child(2){animation-delay:.1s}
+.hero-slide.active>div:not(.hero-bg) > :nth-child(3){animation-delay:.2s}
+.hero-slide.active>div:not(.hero-bg) > :nth-child(4){animation-delay:.3s}
+.hero:hover .hero-bg img{animation-play-state:paused}
+.hero-ctrl .icon-btn{backdrop-filter:blur(4px)}
+.dot{transition:width .3s var(--ease),background-color .3s}
+
+/* Floating controls, modal, toast, chat ---------------------------------- */
+.to-top{transform:translateY(14px);transition:opacity .3s,transform .35s var(--ease),background-color .2s,border-color .2s,color .2s}
+.to-top.show{transform:none}
+.modal.open .modal-box{animation:nm-pop .35s var(--ease)}
+.toast{animation:nm-toast .45s var(--ease)}
+.chat-panel{transform-origin:bottom right;animation:nm-pop .3s var(--ease)}
+.chat-msg{animation:nm-up .35s var(--ease)}
+.chat-fab::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--saffron-500);z-index:-1;animation:nm-ring 2.4s ease-out 1.5s 3}
+.chat-fab{transition:background-color .2s,transform .3s var(--ease)}
+.chat-fab:active{transform:scale(.92)}
+
+/* Form fields ------------------------------------------------------------ */
+.input,.select,textarea.input{transition:border-color .2s,box-shadow .2s,background-color .2s}
+
+/* Reduced motion: no movement, no delays, everything visible immediately -- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-delay:0s!important;animation-iteration-count:1!important}
+  .js .reveal,.js .reveal.in{opacity:1;animation:none}
+  main,.page-head .container > *,.hero-slide.active .hero-bg img,.chat-fab::after{animation:none}
+  .btn:hover,.icon-btn:hover,.card:hover .ph img,.card:hover .avatar,.js .reveal.in.card-hover:hover{transform:none}
+}

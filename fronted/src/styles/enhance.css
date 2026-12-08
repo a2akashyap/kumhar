@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Enhancement layer: modern polish on top of style.css / motion.css.
+   Loaded last. Everything that moves animates transform or opacity only,
+   so animations stay on the compositor and cost no layout or repaint.
+   Sections: 1 Scroll progress · 2 Header & mobile nav · 3 Buttons
+   4 Section headings & spacing · 5 Page header · 6 Cards & photos
+   7 Skeletons · 8 Stats band · 9 Hero sparks · 10 CTA & footer
+   11 Small touches · 12 Responsive · 13 Reduced motion
+   ========================================================================== */
+
+@keyframes sk-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes ph-drift{to{transform:translate3d(40px,30px,0) scale(1.08)}}
+@keyframes nh-spark{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.95}80%{opacity:.6}100%{transform:translate3d(var(--dx,24px),-460px,0);opacity:0}}
+@keyframes cta-glow{to{transform:translate3d(-45%,35%,0)}}
+
+/* 1. Scroll progress (every page) ------------------------------------------ */
+.scroll-progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:120;pointer-events:none;background:linear-gradient(90deg,var(--saffron-500),var(--gold-400));transform-origin:left;transform:scaleX(var(--p,0))}
+
+/* 2. Header & mobile navigation ----------------------------------------- */
+.site-header{transition:box-shadow .3s var(--ease),background-color .3s}
+.site-header.scrolled{background:rgba(255,253,249,.95);box-shadow:0 10px 30px -14px rgba(74,44,14,.28)}
+.site-header .brand-name{background:linear-gradient(90deg,var(--maroon-800),var(--saffron-700));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{transform-origin:left center}
+.site-header.scrolled .brand{transform:scale(.94)}
+@media (hover:hover){.site-header.scrolled .brand:hover{transform:scale(.94) translateX(2px)}}
+.nav-backdrop{display:none}
+
+@media (max-width:1100px){
+  /* Menu slides and fades both ways (it used to vanish instantly on close) */
+  .nav{display:flex;visibility:hidden;opacity:0;transform:translateY(-10px);pointer-events:none;max-height:calc(100vh - var(--header-h));max-height:calc(100dvh - var(--header-h));overflow-y:auto;overscroll-behavior:contain;border-radius:0 0 var(--r-lg) var(--r-lg);transition:opacity .25s var(--ease),transform .3s var(--ease),visibility 0s linear .3s}
+  .nav.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;animation:none;transition:opacity .25s var(--ease),transform .3s var(--ease),visibility 0s}
+  .nav-backdrop{display:block;position:fixed;inset:0;z-index:99;background:rgba(42,31,22,.42);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s linear .3s}
+  .nav-backdrop.show{opacity:1;visibility:visible;transition:opacity .3s var(--ease),visibility 0s}
+  .nav ul a.active{color:var(--saffron-700);background:linear-gradient(90deg,var(--saffron-50),transparent)}
+  .nav .btn{height:48px}
+}
+
+/* 3. Buttons: soft gradient depth and a light sweep on hover ------------- */
+.btn-primary{background:linear-gradient(180deg,var(--saffron-500),var(--saffron-600))}
+.btn-primary:hover{background:linear-gradient(180deg,var(--saffron-600),var(--saffron-700))}
+.btn-secondary{background:linear-gradient(180deg,var(--green-600),var(--green-700))}
+.btn-gold{background:linear-gradient(180deg,var(--gold-300),var(--gold-400))}
+.btn-gold:hover{background:linear-gradient(180deg,var(--gold-200),var(--gold-300))}
+.btn-primary,.btn-secondary,.btn-gold{position:relative;overflow:hidden;isolation:isolate}
+.btn-primary::after,.btn-secondary::after,.btn-gold::after{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-160%) skewX(-20deg)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+@media (hover:hover){
+  .btn-primary:hover::after,.btn-secondary:hover::after,.btn-gold:hover::after{transform:translateX(260%) skewX(-20deg);transition:transform .75s var(--ease)}
+}
+
+/* 4. Section headings & consistent spacing -------------------------------- */
+.sec-head .eyebrow{align-self:flex-start;padding:7px 14px;border-radius:var(--r-pill);background:var(--saffron-50);border:1px solid var(--saffron-100)}
+.sec-head.center .eyebrow{align-self:center}
+.section-alt .sec-head .eyebrow{background:var(--bg-card)}
+.sec-row,.mb-40{margin-bottom:clamp(28px,4vw,40px)}
+.section-alt{background:linear-gradient(180deg,var(--sand-100),var(--sand-50))}
+
+/* 5. Inner-page header: drifting glows and a slowly turning mandala ------- */
+.page-head{background:linear-gradient(180deg,var(--saffron-50) 0%,#FFF1E0 60%,var(--sand-50) 100%)}
+.ph-glow{position:absolute;aspect-ratio:1;border-radius:50%;pointer-events:none;animation:ph-drift 18s ease-in-out infinite alternate}
+.ph-glow-a{width:560px;left:-180px;top:-260px;background:radial-gradient(circle,rgba(244,140,50,.26),transparent 65%)}
+.ph-glow-b{width:480px;right:-160px;bottom:-280px;background:radial-gradient(circle,rgba(213,176,77,.30),transparent 65%);animation-delay:-9s;animation-direction:alternate-reverse}
+.ph-mandala{position:absolute;right:-90px;top:50%;width:360px;aspect-ratio:1;translate:0 -50%;opacity:.75;pointer-events:none}
+.ph-mandala .chakra{width:100%;animation-duration:90s}
+.page-head h1{background:linear-gradient(95deg,var(--maroon-800) 10%,var(--saffron-700) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+
+/* 6. Cards & photos -------------------------------------------------------- */
+.card{box-shadow:var(--sh-sm)}
+.card-hover::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;z-index:2;background:linear-gradient(90deg,var(--saffron-500),var(--gold-400));transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease);pointer-events:none}
+.card-hover:focus-visible::before{transform:scaleX(1)}
+@media (hover:hover){.card-hover:hover::before{transform:scaleX(1)}}
+.datechip{backdrop-filter:none;border:1px solid var(--gold-200)}
+
+/* Photos fade in once loaded, with a shimmer over the placeholder meanwhile */
+.ph img,.card .ph img,.gallery .ph img,.nh .card .ph img,.nh .gallery .ph img,.nh-about-photo .ph img{opacity:0;transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.ph img.is-loaded{opacity:1}
+.ph:has(> img:not(.is-loaded))::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent 20%,rgba(255,253,249,.55) 50%,transparent 80%);animation:sk-shimmer 1.4s ease-in-out infinite}
+
+/* 7. Skeleton placeholders (Skeleton.jsx) -------------------------------- */
+.sk{position:relative;overflow:hidden;pointer-events:none;animation:fade .4s var(--ease) backwards;animation-delay:calc(var(--i,0) * 60ms)}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.65) 50%,transparent 80%);transform:translateX(-100%);animation:sk-shimmer 1.4s ease-in-out infinite}
+.sk-line{display:block;height:12px;border-radius:6px;background:#EFE6D6}
+.sk-block{display:block;width:100%;background:#EFE6D6}
+.sk-circle{display:block;width:56px;height:56px;flex:none;border-radius:50%;background:#EFE6D6}
+.sk-circle-lg{width:88px;height:88px}
+.sk-col{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.sk-news{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;padding:14px}
+.sk-news .sk-block{border-radius:var(--r-md)}
+.sk-photo{border:0;box-shadow:none;border-radius:var(--r-md)}
+.sk-on-dark{display:inline-block;width:2.2em;height:.8em;vertical-align:middle;background:rgba(255,248,236,.16)}
+
+/* 8. Stats band (home) ----------------------------------------------------- */
+.stats-band{position:relative;overflow:hidden;color:var(--on-dark);background:linear-gradient(135deg,var(--maroon-900) 0%,var(--maroon-800) 55%,#6B2312 100%)}
+.stats-band::before{content:"";position:absolute;inset:0;background:var(--dots);background-size:18px 18px;opacity:.7}
+.stats-band::after{content:"";position:absolute;width:620px;aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(244,140,50,.22),transparent 62%);pointer-events:none}
+.stats-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:clamp(44px,6vw,68px)}
+.stat{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:8px 12px}
+.stat+.stat::before{content:"";position:absolute;left:-12px;top:12%;bottom:12%;width:1px;background:linear-gradient(transparent,rgba(226,196,106,.45),transparent)}
+.stat-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--gold-300);background:rgba(226,196,106,.1);border:1px solid rgba(226,196,106,.3);transition:transform .35s var(--ease)}
+.stat-icon svg{width:24px;height:24px}
+.stat-num{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,2.4vw + 1.2rem,3.1rem);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#FFF6DD 20%,var(--gold-300));-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1.05em}
+.stat-label{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-2)}
+@media (hover:hover){.stat:hover .stat-icon{transform:translateY(-4px) rotate(-6deg)}}
+
+/* 9. Hero: drifting gold sparks over the photo side ------------------------- */
+.nh-sparks{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.nh-sparks i{position:absolute;bottom:-12px;left:var(--x);width:var(--s,6px);aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle,#FFF1C4 0 25%,rgba(244,180,70,.7) 45%,transparent 70%);animation:nh-spark var(--t,10s) linear var(--d,0s) infinite}
+.nh-sparks i:nth-child(1){--x:46%;--s:5px;--t:11s;--d:0s;--dx:30px}
+.nh-sparks i:nth-child(2){--x:54%;--s:8px;--t:13s;--d:-3s;--dx:-20px}
+.nh-sparks i:nth-child(3){--x:61%;--s:4px;--t:9s;--d:-6s;--dx:18px}
+.nh-sparks i:nth-child(4){--x:67%;--s:7px;--t:12s;--d:-1.5s;--dx:-34px}
+.nh-sparks i:nth-child(5){--x:73%;--s:5px;--t:10s;--d:-8s;--dx:26px}
+.nh-sparks i:nth-child(6){--x:79%;--s:9px;--t:14s;--d:-4.5s;--dx:-16px}
+.nh-sparks i:nth-child(7){--x:84%;--s:4px;--t:9.5s;--d:-2s;--dx:22px}
+.nh-sparks i:nth-child(8){--x:89%;--s:6px;--t:11.5s;--d:-7s;--dx:-28px}
+.nh-sparks i:nth-child(9){--x:94%;--s:5px;--t:12.5s;--d:-10s;--dx:14px}
+.nh-sparks i:nth-child(10){--x:58%;--s:6px;--t:15s;--d:-12s;--dx:-24px}
+.nh-hero.is-paused .nh-sparks i{animation-play-state:paused}
+/* Loading placeholder for the hero (same size, so nothing jumps when the slides arrive) */
+.nh-hero-loading .nh-slide{opacity:1;visibility:visible}
+.nh-hero-sk{width:min(620px,100%);min-height:300px;gap:18px;overflow:hidden;position:relative}
+.nh-hero-sk .sk-line{display:block;border-radius:8px}
+.nh-hero-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,248,236,.08) 50%,transparent 80%);animation:sk-shimmer 1.6s ease-in-out infinite}
+.nh-hero-card{box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+
+/* 10. Call to action & footer -------------------------------------------- */
+/* The old CTA animated background-position (a repaint every frame); a drifting glow layer does the same job on the GPU */
+.nh-cta{animation:none;background-size:auto}
+.nh-cta::after{content:"";position:absolute;z-index:0;width:min(70vw,720px);aspect-ratio:1;right:-18%;top:-70%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,214,150,.32),transparent 62%);animation:cta-glow 14s ease-in-out infinite alternate}
+.nh-cta .container{z-index:1}
+.site-footer{background:radial-gradient(ellipse 60% 70% at 88% 115%,rgba(201,161,59,.16),transparent 70%),radial-gradient(ellipse 50% 60% at 0% 120%,rgba(232,112,26,.10),transparent 70%),var(--green-900)}
+.site-footer h2{position:relative;padding-bottom:10px}
+.site-footer h2::after{content:"";position:absolute;left:0;bottom:0;width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--saffron-400),var(--gold-300))}
+
+/* 11. Small touches -------------------------------------------------------- */
+.chip.active{box-shadow:0 6px 14px -8px rgba(232,112,26,.55)}
+.tab.active::after{background:linear-gradient(90deg,var(--saffron-500),var(--gold-400))}
+.to-top{background:var(--bg-card);box-shadow:var(--sh-md)}
+.input:focus{background:#fff}
+.empty{background:var(--bg-card)}
+.modal{background:rgba(42,31,22,.5)}
+
+/* 12. Layout fixes & responsive -------------------------------------------- */
+ol{margin:0;padding:0}                         /* the "How it works" steps were indented by the browser default */
+.map{background:var(--bg-sunken);border:1px solid var(--line)}   /* visible frame while the map loads */
+.split > *{min-width:0}                        /* long words/URLs can't stretch a column */
+.card-title,.person h3,.nh-hl h2{overflow-wrap:anywhere}
+
+@media (max-width:860px){
+  .ph-mandala{width:260px;right:-120px;opacity:.5}
+}
+@media (max-width:700px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}
+  .stat+.stat::before{display:none}
+}
+@media (max-width:600px){
+  /* Search toolbars: every control full width, so the area select and buttons line up with the search box */
+  .toolbar{gap:12px}
+  .toolbar > *,.toolbar .fix{flex:1 1 100%}
+  .toolbar > .btn{justify-content:center}
+  /* Button pairs in content stretch evenly instead of stacking at two different widths */
+  .stack > .row > .btn{flex:1 1 auto}
+  .sec-row{gap:16px}
+  .page-head .container{padding-block:56px 48px}
+  .page-head p{font-size:17px}
+  /* Floating buttons: smaller and tucked into the corners so they cover less content */
+  .chat-fab{right:16px;bottom:16px;width:52px;height:52px}
+  .chat-panel{right:12px;bottom:80px;width:calc(100vw - 24px)}
+  .to-top{left:16px;bottom:20px}
+  /* Committee carousel: arrows sit below the card, beside the dots, instead of covering the card */
+  .cc-arrow{top:calc(100% + 2px);margin-top:0}
+  .cc-prev{left:0}.cc-next{right:0}
+  .cc-controls{min-height:42px;padding-inline:52px}
+  .modal{padding:12px}
+  .modal-head,.modal-body,.modal-foot{padding-inline:18px}
+  .modal-foot .btn{flex:1 1 auto}
+}
+@media (max-width:600px){
+  .ph-glow-a{width:380px}
+  .ph-glow-b{width:320px}
+  .nh-sparks i:nth-child(n+7){display:none}
+  .sk-news{grid-template-columns:72px minmax(0,1fr)}
+  .stat-icon{width:46px;height:46px;border-radius:14px}
+}
+
+/* 13. Reduced motion: decorative motion off, content shows at once ---------- */
+@media (prefers-reduced-motion:reduce){
+  .nh-sparks{display:none}
+  .ph-glow,.ph-mandala .chakra,.nh-cta::after,.sk,.sk::after,.ph::before,.nh-hero-sk::after{animation:none}
+  .btn-primary::after,.btn-secondary::after,.btn-gold::after{display:none}
+  .ph img,.card .ph img,.gallery .ph img,.nh .card .ph img,.nh .gallery .ph img,.nh-about-photo .ph img{transition:none}
+  .nav,.nav.open,.nav-backdrop,.nav-backdrop.show{transition:none}
+  .site-header.scrolled .brand{transform:none}
+}
+@media print{.scroll-progress,.nav-backdrop,.ph-glow,.ph-mandala,.nh-sparks{display:none}}

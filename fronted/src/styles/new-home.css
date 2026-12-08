@@ -1,0 +1,147 @@
+/* ==========================================================================
+   New home page (the default route). Scoped under .nh; builds on style.css tokens.
+   ========================================================================== */
+
+
+/* Hero --------------------------------------------------------------------- */
+/* --hl-overlap: how far the highlight cards reach up into the hero; --ctrl-h: height of the slide controls.
+   The slide padding reserves room for both, so text, controls and cards never collide. */
+.nh{--hl-overlap:64px;--ctrl-h:46px}
+.nh-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(480px,78vh,720px);display:grid;color:var(--on-dark);background:var(--maroon-900)}
+/* Slides share one grid cell (instead of being absolutely positioned), so the hero grows to fit the tallest slide */
+.nh-slide{position:relative;grid-area:1/1;isolation:isolate;min-width:0;display:grid;align-items:center;opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility 0s .9s}
+.nh-slide.active{z-index:1;opacity:1;visibility:visible;transition:opacity .9s var(--ease)}
+.nh-slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.02)}
+.nh-slide.active .nh-slide-img{animation:nh-zoom 9s ease-out forwards}
+.nh-slide::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,rgba(63,16,14,.9) 0%,rgba(63,16,14,.62) 45%,rgba(63,16,14,.15) 100%)}
+.nh-slide-inner{padding-block:clamp(40px,8vh,80px) calc(var(--hl-overlap) + var(--ctrl-h) + 48px)}
+.nh-hero-card{max-width:620px;padding:clamp(20px,3vw,36px);border-radius:var(--r-xl);background:rgba(63,16,14,.38);border:1px solid rgba(255,248,236,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.nh-hero-card p{margin:0;font-size:clamp(17px,1vw + 12px,20px);color:var(--on-dark-2)}
+.nh-hero-card .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.nh-greet{font-family:var(--font-deva);font-size:clamp(20px,2vw,26px);color:var(--gold-300)}
+.nh-title{color:#fff;font-size:clamp(2rem,4.2vw + .6rem,3.6rem);line-height:1.1}
+.nh-slide > .container > .nh-hero-card > *{opacity:0;transform:translateY(22px)}
+.nh-slide.active .nh-hero-card > *{animation:nh-rise .8s var(--ease) forwards}
+.nh-slide.active .nh-hero-card > :nth-child(2){animation-delay:.12s}
+.nh-slide.active .nh-hero-card > :nth-child(3){animation-delay:.24s}
+.nh-slide.active .nh-hero-card > :nth-child(4){animation-delay:.36s}
+.nh-ctrl{position:absolute;left:50%;bottom:calc(var(--hl-overlap) + 20px);transform:translateX(-50%);width:100%;display:flex;align-items:center;gap:24px;z-index:3}
+.nh-segs{display:flex;gap:8px;flex:1;max-width:420px}
+.nh-seg{position:relative;flex:1;height:18px;padding:0;border:0;background:none;cursor:pointer}
+.nh-seg::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:var(--r-pill);background:rgba(255,248,236,.28);transition:background .3s,height .2s,top .2s}
+.nh-seg.done::before{background:var(--gold-300)}
+.nh-seg:hover::before{height:6px;top:6px;background:rgba(255,248,236,.5)}
+.nh-seg.done:hover::before{background:var(--gold-300)}
+.nh-fill{position:absolute;left:0;top:7px;height:4px;width:0;border-radius:var(--r-pill);background:var(--gold-300);animation:nh-fill linear forwards}
+.nh-hero.is-paused .nh-fill,.nh-hero.is-paused .nh-slide-img{animation-play-state:paused}
+.nh-arrows{display:flex;gap:10px;margin-left:auto}
+.nh-round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,248,236,.12);border:1px solid rgba(255,248,236,.4);backdrop-filter:blur(6px);transition:background .2s,color .2s,transform .2s var(--ease)}
+.nh-round:hover{background:var(--gold-400);border-color:var(--gold-400);color:var(--sand-900);transform:scale(1.08)}
+.nh-round svg{width:22px;height:22px}
+.nh-wave{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(32px,5vw,60px);fill:var(--bg-page);z-index:2;pointer-events:none}
+@keyframes nh-zoom{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+@keyframes nh-rise{to{opacity:1;transform:none}}
+@keyframes nh-fill{to{width:100%}}
+
+/* Highlights overlapping the hero ------------------------------------------ */
+/* No bottom padding: the next section's own top padding provides the gap (previously both stacked) */
+.nh-highlights{position:relative;z-index:3;padding-bottom:0}
+.nh-hero ~ .nh-highlights .nh-hl-grid{margin-top:calc(-1 * var(--hl-overlap))}
+.nh-highlights{padding-top:32px}
+.nh-hero ~ .nh-highlights{padding-top:0}
+.nh-hl-grid{display:grid;gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nh-hl{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;display:flex;flex-direction:column;gap:12px;padding:28px;text-decoration:none;color:var(--fg-2);overflow:hidden;border-radius:var(--r-lg);background:var(--bg-card);border:1px solid var(--line);box-shadow:var(--sh-lg);transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s var(--ease),box-shadow .3s,border-color .3s}
+.nh-hl::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(244,140,50,.16),transparent 70%);opacity:0;transition:opacity .3s}
+.nh-hl:hover{box-shadow:var(--sh-xl);border-color:var(--saffron-300);color:var(--fg-2)}
+.nh-hl:hover::before{opacity:1}
+.nh-hl > *{position:relative}
+.nh-hl h2{font-size:22px}
+.nh-hl p{margin:0;flex:1}
+.nh-hl-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--saffron-400),var(--saffron-600));box-shadow:0 8px 18px -6px rgba(194,85,12,.55);transition:transform .35s var(--ease)}
+.nh-hl:hover .nh-hl-icon{transform:rotate(-8deg) scale(1.08)}
+.nh-hl-icon svg{width:26px;height:26px}
+.nh-hl-more{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--saffron-700)}
+.nh-hl-more svg{width:18px;height:18px;transition:transform .25s var(--ease)}
+.nh-hl:hover .nh-hl-more svg{transform:translateX(6px)}
+
+/* About ----------------------------------------------------------------- */
+.nh-about-photo{position:relative;width:100%;max-width:500px;justify-self:center}
+.nh-about-photo::before{content:"";position:absolute;inset:-14px 14px 14px -14px;border-radius:var(--r-xl);border:2px solid var(--gold-400);z-index:0;transition:transform .5s var(--ease)}
+.nh-about-photo::after{content:"";position:absolute;right:-22px;bottom:-22px;width:120px;height:120px;z-index:0;background:var(--dots);background-size:14px 14px;opacity:.9}
+.nh-about-photo:hover::before{transform:translate(-6px,-6px)}
+.nh-about-photo .ph{position:relative;z-index:1;box-shadow:var(--sh-xl)}
+.nh-about-photo img{transition:transform .8s var(--ease)}
+.nh-about-photo:hover img{transform:scale(1.05)}
+.nh-ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.nh-ticks li{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:var(--r-md);background:var(--bg-card);border:1px solid var(--line);transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+.nh-ticks li:hover{transform:translateX(6px);border-color:var(--green-300);box-shadow:var(--sh-sm)}
+.nh-ticks svg{flex:none;width:22px;height:22px;margin-top:3px;color:var(--green-600)}
+
+/* Cards: livelier hover on the shared event and gallery markup ------------ */
+.nh .card-hover:hover{transform:translateY(-8px);box-shadow:var(--sh-xl)}
+.nh .card .ph img{transition:transform .7s var(--ease)}
+.nh .card:hover .ph img{transform:scale(1.07)}
+.nh .gallery button{border-radius:var(--r-lg);overflow:hidden}
+.nh .gallery .ph img{transition:transform .7s var(--ease)}
+.nh .gallery button:hover .ph img{transform:scale(1.08)}
+
+/* Notices and news ----------------------------------------------------- */
+.nh-notices{list-style:none;margin:32px 0 0;padding:0 0 0 22px;display:grid;gap:16px;border-left:2px dashed var(--gold-300)}
+.nh-notices li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px;border-radius:var(--r-md);background:var(--bg-card);border:1px solid var(--line);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.nh-notices li::before{content:"";position:absolute;left:-30px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--saffron-500);box-shadow:0 0 0 4px var(--bg-page)}
+.nh-notices li:hover{transform:translateX(6px);box-shadow:var(--sh-md);border-color:var(--saffron-300)}
+.nh-notices h3{font-size:19px;line-height:1.3}
+.nh-notices small,.nh-newscard small{color:var(--fg-4);font-size:14px}
+.nh-newslist{display:grid;gap:16px;margin-top:32px}
+.nh-newscard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:var(--r-lg);background:var(--bg-card);border:1px solid var(--line);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.nh-newscard:hover{transform:translateY(-4px);box-shadow:var(--sh-md);border-color:var(--saffron-300)}
+.nh-newscard .ph{border-radius:var(--r-md);overflow:hidden}
+.nh-newscard h3{font-size:19px;margin:2px 0 4px}
+.nh-newscard p{margin:0;font-size:15px;color:var(--fg-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Call to action --------------------------------------------------------- */
+.nh-cta{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,var(--maroon-800),var(--saffron-700) 55%,var(--saffron-500));background-size:200% 200%;animation:nh-shift 14s ease-in-out infinite alternate}
+.nh-cta::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.5px);background-size:18px 18px}
+.nh-cta .container{position:relative;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;padding-block:64px 72px}
+.nh-cta h2{color:#fff;font-size:clamp(1.75rem,2vw + 1rem,2.5rem)}
+.nh-cta p{margin:8px 0 0;color:var(--saffron-50);font-size:19px}
+@keyframes nh-shift{to{background-position:100% 50%}}
+
+/* Responsive --------------------------------------------------------------- */
+@media (max-width:1000px){
+  .nh-hl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nh-hl:last-child{grid-column:1 / -1}
+}
+@media (max-width:860px){
+  .nh-slide::before{background:linear-gradient(180deg,rgba(63,16,14,.55) 0%,rgba(63,16,14,.9) 100%)}
+  .nh-slide-inner{padding-top:48px}
+  .nh-about-photo::before{inset:-8px 8px 8px -8px}
+  .nh-about-photo::after{right:-8px;bottom:-12px;width:80px;height:80px}
+}
+@media (max-width:640px){
+  .nh{--hl-overlap:48px;--ctrl-h:40px}
+  .nh-hero{min-height:0}
+  .nh-slide-inner{padding-top:32px}
+  .nh-hl-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .nh-hl{padding:22px}
+  .nh-ctrl{gap:12px}
+  .nh-round{width:40px;height:40px}
+  .nh-newscard{grid-template-columns:72px minmax(0,1fr)}
+  .nh-hero-card .btn-lg{width:100%;justify-content:center}
+  .nh-cta .btn{width:100%;justify-content:center}
+}
+/* Laptops with short screens: a more compact hero card so the hero doesn't run far below the fold */
+@media (min-width:861px) and (max-height:820px){
+  .nh-title{font-size:clamp(2rem,2.4vw + .9rem,3rem)}
+  .nh-hero-card{gap:12px;padding:28px 32px}
+  .nh-hero-card p{font-size:17px}
+}
+@media (hover:none){
+  .nh-hl{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .nh-slide.active .nh-slide-img,.nh-cta{animation:none}
+  .nh-slide > .container > .nh-hero-card > *{opacity:1;transform:none;animation:none!important}
+  .nh-fill{width:100%;animation:none}
+}
+@media print{.nh-ctrl,.nh-wave{display:none}}
